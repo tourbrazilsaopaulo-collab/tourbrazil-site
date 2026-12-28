@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TourBrazil — Executive & Corporate Stays | São Paulo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #F8F6F1;
+      --bg-card: #FFFFFF;
+      --green-dark: #0F3529;
+      --green-hover: #174939;
+      --gold: #C9A24E;
+      --gold-bg: #F6F1E3;
+      --text-dark: #16221D;
+      --text-muted: #5A6761;
+      --border: #E2DDD2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-cream);
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', serif; }
+    p, li { text-align: justify; }
+    a { text-decoration: none; color: inherit; }
+
+    /* Topbar */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 6%;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px;
+    }
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 48px; height: 48px; border-radius: 50%;
+      object-fit: cover; border: 1.5px solid var(--gold);
+    }
+    .brand-title { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; font-weight: 700; color: var(--green-dark); line-height: 1.1; }
+    .brand-sub { font-size: 0.7rem; color: #8A6B28; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; }
+    nav { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    nav a { font-size: 0.88rem; font-weight: 600; color: var(--text-dark); }
+    nav a:hover { color: #8A6B28; }
+    .lang-pill {
+      background: #FFFFFF; border: 1.5px solid var(--green-dark); color: var(--green-dark);
+      padding: 5px 14px; border-radius: 50px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .lang-pill:hover { background: var(--green-dark); color: #FFFFFF; }
+
+    /* Hero Claro (Exato ao print aprovado) */
+    .hero-wrap {
+      max-width: 1180px; margin: 0 auto; padding: 54px 5% 44px;
+      display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 36px; align-items: center;
+    }
+    .eyebrow {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 1.3px;
+      text-transform: uppercase; color: #8A6B28; margin-bottom: 10px;
+    }
+    .hero-wrap h1 { font-size: 2.75rem; line-height: 1.12; color: var(--green-dark); margin-bottom: 16px; }
+    .hero-wrap p { font-size: 0.96rem; color: var(--text-muted); margin-bottom: 24px; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-green {
+      background: var(--green-dark); color: #FFFFFF; border: none;
+      padding: 11px 22px; border-radius: 7px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      display: inline-block; text-align: center;
+    }
+    .btn-green:hover { background: var(--green-hover); }
+    .btn-outline {
+      background: #FFFFFF; color: var(--green-dark); border: 1.5px solid var(--green-dark);
+      padding: 10px 20px; border-radius: 7px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      display: inline-block; text-align: center;
+    }
+    .btn-outline:hover { background: #F1EFE9; }
+    .btn-gold {
+      background: var(--gold); color: #FFFFFF; border: none;
+      padding: 11px 22px; border-radius: 7px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      display: inline-block; text-align: center; width: 100%;
+    }
+    .btn-gold:hover { background: #B58E3C; }
+
+    .std-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
+      padding: 26px; box-shadow: 0 8px 24px rgba(15, 53, 41, 0.05);
+    }
+    .std-card h3 { font-size: 1.4rem; color: var(--green-dark); margin-bottom: 14px; }
+    .std-card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .std-card li { font-size: 0.88rem; color: var(--text-muted); padding-left: 18px; position: relative; }
+    .std-card li::before { content: "✓"; color: var(--green-dark); font-weight: 800; position: absolute; left: 0; }
+
+    /* Sections */
+    .sec-band { padding: 54px 5%; border-top: 1px solid var(--border); }
+    .sec-inner { max-width: 1180px; margin: 0 auto; }
+    .sec-head { text-align: center; max-width: 780px; margin: 0 auto 38px; }
+    .sec-head h2 { font-size: 2.25rem; color: var(--green-dark); margin-bottom: 8px; }
+    .sec-head p { font-size: 0.94rem; color: var(--text-muted); text-align: center; line-height: 1.5; }
+
+    /* Grade 3 Colunas (HP1, HP2 e Expansão lado a lado) */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+    .acc-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 6px 20px rgba(15, 53, 41, 0.04);
+    }
+    .acc-media {
+      position: relative; width: 100%; height: 205px; background: var(--green-dark); overflow: hidden;
+    }
+    .acc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .acc-media.light-media { background: #EFECE4; }
+    .acc-media.light-media img { object-fit: contain; padding: 14px; }
+    .btn-photos-pill {
+      position: absolute; bottom: 12px; right: 12px;
+      background: #FFFFFF; color: var(--green-dark); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 50px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+    }
+    .acc-body { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+    .tag-pill {
+      display: inline-block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: #8A6B28; background: var(--gold-bg);
+      padding: 4px 10px; border-radius: 50px; margin-bottom: 8px; align-self: flex-start;
+    }
+    .acc-body h3 { font-size: 1.45rem; color: var(--green-dark); margin-bottom: 8px; line-height: 1.2; }
+    .acc-desc { font-size: 0.86rem; color: var(--text-muted); margin-bottom: 14px; }
+    .acc-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .acc-list li { font-size: 0.83rem; color: var(--text-dark); padding-left: 15px; position: relative; }
+    .acc-list li::before { content: "•"; color: var(--gold); font-weight: 900; position: absolute; left: 0; }
+
+    .rate-box {
+      background: #F8F6F1; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .rate-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.83rem; }
+    .rate-row strong { color: var(--green-dark); font-size: 0.98rem; }
+
+    .conv-box {
+      background: #FBF9F3; border: 1px solid #DFC384; border-radius: 8px;
+      padding: 12px; margin-bottom: 16px;
+    }
+    .conv-box h4 { font-size: 0.83rem; color: var(--green-dark); margin-bottom: 4px; font-weight: 700; }
+    .conv-box p { font-size: 0.79rem; color: var(--text-muted); margin-bottom: 8px; text-align: justify; }
+    .btn-conv {
+      background: #FFFFFF; border: 1px solid var(--green-dark); color: var(--green-dark);
+      padding: 5px 12px; border-radius: 5px; font-size: 0.77rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-conv:hover { background: var(--green-dark); color: #FFFFFF; }
+    .card-footer-btn { margin-top: auto; }
+
+    /* Simulador Horizontal (Exato ao print aprovado) */
+    .sim-panel {
+      background: #FFFFFF; border: 1.5px solid var(--green-dark); border-radius: 14px;
+      padding: 26px; box-shadow: 0 8px 24px rgba(15, 53, 41, 0.05);
+    }
+    .sim-row-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .sim-row-bot { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 14px; align-items: end; }
+    .f-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--green-dark); margin-bottom: 5px; }
+    .f-group input, .f-group select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #2C3E37; border-radius: 7px;
+      font-family: inherit; font-size: 0.88rem; background: #FFFFFF;
+    }
+    .sim-bottom-bar {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .sim-breakdown { font-size: 0.88rem; font-weight: 600; color: var(--text-dark); }
+    .sim-total { font-size: 1.15rem; font-weight: 800; color: var(--green-dark); }
+    .sim-alert {
+      display: none; margin-top: 14px; background: #FEF2F2; border: 1px solid #FCA5A5;
+      color: #991B1B; padding: 12px 16px; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+    }
+
+    /* Planos Corporativos */
+    .plan-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 14px;
+      padding: 26px; display: flex; flex-direction: column;
+    }
+    .plan-card.highlight { border: 2px solid var(--gold); box-shadow: 0 10px 28px rgba(198,162,83,0.14); }
+    .plan-card h3 { font-size: 1.55rem; color: var(--green-dark); margin-bottom: 4px; }
+    .plan-price-row { display: flex; align-items: baseline; gap: 4px; margin-bottom: 6px; }
+    .plan-price-big { font-size: 1.75rem; font-weight: 800; color: var(--green-dark); }
+    .plan-price-unit { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+    .plan-cycle-txt { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; text-align: left; }
+    .plan-ul { list-style: none; display: flex; flex-direction: column; gap: 9px; margin-bottom: 22px; flex: 1; }
+    .plan-ul li { font-size: 0.84rem; padding-left: 18px; position: relative; text-align: justify; }
+    .plan-ul li::before { content: "✓"; color: var(--green-dark); font-weight: 800; position: absolute; left: 0; }
+
+    /* Governança & LGPD */
+    .gov-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .gov-card {
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px;
+      padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .gov-card h3 { font-size: 1.3rem; color: var(--green-dark); margin-bottom: 6px; }
+    .gov-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* Footer Verde 3 Colunas + Ecossistema Parceiro discreto */
+    footer {
+      background: var(--green-dark); color: #E4E1D8; padding: 44px 6% 26px;
+    }
+    .ft-grid {
+      max-width: 1180px; margin: 0 auto 28px;
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px;
+    }
+    .ft-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+    .ft-col h4 { font-size: 0.9rem; color: var(--gold); margin-bottom: 10px; font-weight: 700; }
+    .ft-col p, .ft-col li { font-size: 0.82rem; color: #D4D0C5; margin-bottom: 6px; text-align: left; list-style: none; }
+    .ft-col a:hover { color: var(--gold); text-decoration: underline; }
+    .ft-bottom {
+      max-width: 1180px; margin: 0 auto; padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.14); text-align: center; font-size: 0.78rem; color: #B8B3A6;
+    }
+    .ft-bottom p { text-align: center; margin-bottom: 5px; }
+    .ft-partner a { color: #DFC384; text-decoration: underline; }
+
+    /* Modais */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(10, 26, 21, 0.76);
+      z-index: 999; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-box {
+      background: #FFFFFF; border-radius: 14px; max-width: 700px; width: 100%;
+      max-height: 88vh; overflow-y: auto; padding: 26px; position: relative;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.3);
+    }
+    .modal-x {
+      position: absolute; top: 14px; right: 16px; width: 32px; height: 32px;
+      border-radius: 50%; border: none; background: #EFECE4; font-weight: 700; cursor: pointer;
+    }
+    .legal-txt p { font-size: 0.9rem; margin-bottom: 11px; color: var(--text-dark); text-align: justify; }
+    .car-img { width: 100%; max-height: 430px; object-fit: cover; border-radius: 10px; margin: 12px 0; background: #164033; }
+    .car-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .f-row { margin-bottom: 12px; }
+    .f-row label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .f-row input { width: 100%; padding: 10px 12px; border: 1px solid #CFC9BC; border-radius: 7px; }
+    .hp-trap { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+
+    @media (max-width: 960px) {
+      .hero-wrap, .grid-3, .gov-grid, .ft-grid { grid-template-columns: 1fr; }
+      .sim-row-top, .sim-row-bot { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-box">
+      <img src="./assets/brand/logo-tourbrazil.png" onerror="this.onerror=null;this.src='assets/brand/logo-tourbrazil.png';" alt="TourBrazil" class="brand-logo" />
+      <div>
+        <div class="brand-title">TOURBRAZIL</div>
+        <div class="brand-sub" data-i18n="brand_sub">Executive &amp; Corporate Stays</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#unidades" data-i18n="nav_acc">Acomodações</a>
+      <a href="#simulador" data-i18n="nav_sim">Simulador</a>
+      <a href="#planos" data-i18n="nav_plans">Planos Corporativos</a>
+      <a href="#governanca" data-i18n="nav_gov">Governança &amp; LGPD</a>
+      <button type="button" id="btn-lang-toggle" class="lang-pill" onclick="toggleLanguage()">EN | PT</button>
+    </nav>
+  </header>
+
+  <!-- Hero Claro -->
+  <div class="hero-wrap">
+    <div>
+      <div class="eyebrow" data-i18n="hero_eyebrow">SÃO PAULO • HOSPEDAGEM EXECUTIVA &amp; GESTÃO CORPORATIVA — EM EXPANSÃO</div>
+      <h1 data-i18n="hero_title">Acomodações Privativas e Gestão Inteligente de Hospedagem Corporativa</h1>
+      <p data-i18n="hero_desc">Unidades próprias preparadas para consultores e equipes técnicas na Zona Norte/SP, combinadas com gestão mensal de hospedagens, curadoria e planos corporativos em todo o Brasil.</p>
+      <div class="btn-row">
+        <a href="#unidades" class="btn-green" data-i18n="hero_btn1">Ver Acomodações</a>
+        <a href="#planos" class="btn-outline" data-i18n="hero_btn2">Planos Corporativos</a>
+      </div>
+    </div>
+    <div class="std-card">
+      <h3 data-i18n="hero_card_title">Padrão Operacional TourBrazil</h3>
+      <ul>
+        <li data-i18n="hero_card_1">Reserva direta sem taxas de plataformas intermediárias</li>
+        <li data-i18n="hero_card_2">Cobertura nacional sob demanda com gestão centralizada</li>
+        <li data-i18n="hero_card_3">Transparência operacional, contratos e segurança jurídica</li>
+        <li data-i18n="hero_card_4">Check-in direto com rigorosa identificação documental</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Nossas Acomodações + Expansão (Grade 3 Colunas) -->
+  <section id="unidades" class="sec-band">
+    <div class="sec-inner">
+      <div class="sec-head">
+        <h2 data-i18n="sec_acc_title">Nossas Acomodações</h2>
+        <p>
+          <span data-i18n="sec_acc_sub1">Zona Norte São Paulo / Expo Center Norte / Distrito Anhembi</span><br />
+          <span data-i18n="sec_acc_sub2">Guarulhos / Zona de Compras Brás e 25 de Março</span>
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Card 1: HP1 (Até 3 hóspedes / 3 camas individuais) -->
+        <article class="acc-card">
+          <div class="acc-media">
+            <img src="./assets/hp1/foto-de-capa.jpg" onerror="this.onerror=null;this.src='assets/hp1/foto-de-capa.jpg';" alt="Studio Térreo Exclusivo HP1" />
+            <button type="button" class="btn-photos-pill" onclick="openGallery('hp1')" data-i18n="btn_photos1">Ver 7 Fotos</button>
+          </div>
+          <div class="acc-body">
+            <span class="tag-pill" data-i18n="hp1_badge">UNIDADE HP1 • ATÉ 3 HÓSPEDES</span>
+            <h3 data-i18n="hp1_title">Studio Térreo Exclusivo (HP1)</h3>
+            <p class="acc-desc" data-i18n="hp1_desc">Acesso térreo independente para até 3 hóspedes (3 camas individuais), estação de trabalho dedicada, cozinha equipada, lavanderia 24h a 50m e garagem (veículo porte pequeno).</p>
+            <ul class="acc-list">
+              <li data-i18n="hp1_li1">Capacidade até 3 hóspedes (3 camas individuais)</li>
+              <li data-i18n="hp1_li2">Estação de trabalho dedicada + Wi-Fi rápido</li>
+              <li data-i18n="hp1_li3">Lavanderia 24h a 50m e ambiente 100% não fumantes</li>
+              <li data-i18n="hp1_li4">Garagem interna coberta (veículo porte pequeno)</li>
+            </ul>
+            <div class="rate-box">
+              <div class="rate-row">
+                <span data-i18n="hp1_p1_lbl">1 Hóspede / noite</span>
+                <strong data-i18n="hp1_p1_val">R$ 180,00</strong>
+              </div>
+              <div class="rate-row">
+                <span data-i18n="hp1_p2_lbl">2 ou 3 Hóspedes / noite</span>
+                <strong data-i18n="hp1_p2_val">R$ 225,00</strong>
+              </div>
+            </div>
+            <div class="conv-box">
+              <h4 data-i18n="pkg_title">Opcional: Pacote Conveniência Exclusivo</h4>
+              <p data-i18n="pkg_desc">Traslado privativo ida e volta Aeroporto GRU, flexibilidade de check-in/out e Safari a Pé Guiado de 2h.</p>
+              <button type="button" class="btn-conv" onclick="inquireConveniencePackage('hp1')" data-i18n="pkg_btn">Consultar Valor</button>
+            </div>
+            <div class="card-footer-btn">
+              <button type="button" class="btn-green" style="width:100%;" onclick="selectUnitAndScroll('hp1')" data-i18n="btn_book">Reservar Agora</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: HP2 (Sem menção a camas, acesso Marginais Tietê, Fernão Dias e Dutra) -->
+        <article class="acc-card">
+          <div class="acc-media">
+            <img src="./assets/hp2/foto-capa.jpg" onerror="this.onerror=null;this.src='assets/hp2/foto-capa.jpg';" alt="TourBrazil Corporativo HP2" />
+            <button type="button" class="btn-photos-pill" onclick="openGallery('hp2')" data-i18n="btn_photos2">Ver 8 Fotos</button>
+          </div>
+          <div class="acc-body">
+            <span class="tag-pill" data-i18n="hp2_badge">UNIDADE HP2 • UNIDADE INTEIRA (ATÉ 2 HÓSPEDES)</span>
+            <h3 data-i18n="hp2_title">TourBrazil Corporativo — Acomodação Exclusiva (HP2)</h3>
+            <p class="acc-desc" data-i18n="hp2_desc">Ambiente limpo e organizado com sala e cozinha integradas, lava e seca privativa, estação de trabalho e garagem (veículo porte pequeno), venda exclusiva como unidade inteira.</p>
+            <ul class="acc-list">
+              <li data-i18n="hp2_li1">Até 2 hóspedes (venda exclusiva como unidade inteira)</li>
+              <li data-i18n="hp2_li2">Lava e seca privativa + cozinha equipada e sala integrada</li>
+              <li data-i18n="hp2_li3">Garagem coberta (veículo porte pequeno) e 100% não fumantes</li>
+              <li data-i18n="hp2_li4">Acesso rápido: Marginais do Tietê, Fernão Dias, Dutra e GRU</li>
+            </ul>
+            <div class="rate-box">
+              <div class="rate-row">
+                <span data-i18n="hp2_p1_lbl">Diária única / noite</span>
+                <strong data-i18n="hp2_p1_val">R$ 270,00</strong>
+              </div>
+            </div>
+            <div class="conv-box">
+              <h4 data-i18n="pkg_title">Opcional: Pacote Conveniência Exclusivo</h4>
+              <p data-i18n="pkg_desc">Traslado privativo ida e volta Aeroporto GRU, flexibilidade de check-in/out e Safari a Pé Guiado de 2h.</p>
+              <button type="button" class="btn-conv" onclick="inquireConveniencePackage('hp2')" data-i18n="pkg_btn">Consultar Valor</button>
+            </div>
+            <div class="card-footer-btn">
+              <button type="button" class="btn-green" style="width:100%;" onclick="selectUnitAndScroll('hp2')" data-i18n="btn_book">Reservar Agora</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Expansão Nacional -->
+        <article class="acc-card">
+          <div class="acc-media light-media">
+            <img src="./assets/brand/mapa-brasil-expansao.png" onerror="this.onerror=null;this.src='assets/brand/mapa-brasil-expansao.png';" alt="Expansão Nacional TourBrazil" />
+          </div>
+          <div class="acc-body">
+            <span class="tag-pill" data-i18n="exp_badge">EXPANSÃO NACIONAL</span>
+            <h3 data-i18n="exp_title">Novos Destinos Corporativos no Brasil</h3>
+            <p class="acc-desc" data-i18n="exp_desc">Estamos expandindo nossa rede de unidades próprias e parceiras homologadas para atender demandas regionais, projetos corporativos, eventos e equipes em mobilidade nacional.</p>
+            <ul class="acc-list">
+              <li data-i18n="exp_li1">Prioridade de implantação conforme demanda</li>
+              <li data-i18n="exp_li2">Curadoria dedicada para empresas e equipes técnicas</li>
+              <li data-i18n="exp_li3">Lista de espera aberta para novas praças</li>
+            </ul>
+            <div class="rate-box" style="margin-top:auto;">
+              <div class="rate-row">
+                <span data-i18n="exp_avail_lbl">Disponibilidade</span>
+                <strong data-i18n="exp_avail_val">Lista de Espera Aberta</strong>
+              </div>
+            </div>
+            <div class="card-footer-btn">
+              <button type="button" class="btn-gold" onclick="openWaitlistModal()" data-i18n="exp_btn">Indicar Cidade na Lista de Espera</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simulador de Reserva Direta -->
+  <section id="simulador" class="sec-band">
+    <div class="sec-inner">
+      <div class="sec-head">
+        <h2 data-i18n="sim_title">Simulador de Reserva Direta</h2>
+        <p data-i18n="sim_sub">Calcule sua estadia nas unidades próprias TB (inclui tarifa de grandes feiras SP quando aplicável). Para estadias ≥ 40 dias, o sistema inclui automaticamente a limpeza quinzenal e troca de enxoval (cortesia para assinantes Executive e Pilot).</p>
+      </div>
+
+      <div class="sim-panel">
+        <div class="sim-row-top">
+          <div class="f-group">
+            <label for="sim-unit" data-i18n="sim_u_lbl">Selecione a acomodação</label>
+            <select id="sim-unit" onchange="updateLivePreview()">
+              <option value="hp1" data-i18n="sim_u1">Studio Térreo Exclusivo (HP1 — até 3 hósp.) — R$ 180/dia</option>
+              <option value="hp2" data-i18n="sim_u2">TourBrazil Corporativo (HP2 — até 2 hósp.) — R$ 270/dia</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label for="sim-checkin" data-i18n="sim_in_lbl">Check-in (após 15h00)</label>
+            <input type="date" id="sim-checkin" onchange="updateLivePreview()" />
+          </div>
+          <div class="f-group">
+            <label for="sim-checkout" data-i18n="sim_out_lbl">Check-out (até 10h00)</label>
+            <input type="date" id="sim-checkout" onchange="updateLivePreview()" />
+          </div>
+        </div>
+
+        <div class="sim-row-bot">
+          <div class="f-group">
+            <label for="sim-guests" data-i18n="sim_g_lbl">Número de hóspedes</label>
+            <select id="sim-guests" onchange="updateLivePreview()">
+              <option value="1" data-i18n="sim_g1">1 Hóspede</option>
+              <option value="2" data-i18n="sim_g2">2 Hóspedes</option>
+              <option value="3" data-i18n="sim_g3">3 Hóspedes (apenas HP1)</option>
+            </select>
+          </div>
+          <div class="f-group">
+            <label for="sim-code" data-i18n="sim_c_lbl">Código Corporativo Ativo (Executive / Pilot)</label>
+            <input type="text" id="sim-code" oninput="updateLivePreview()" data-i18n-placeholder="sim_c_ph" placeholder="Ex: TB-EXEC2026" />
+          </div>
+          <div>
+            <button type="button" class="btn-green" style="width:100%;padding:11px;" onclick="calculateSimulation()" data-i18n="sim_btn">Prosseguir para Reserva</button>
+          </div>
+        </div>
+
+        <div class="sim-bottom-bar">
+          <div id="sim-breakdown" class="sim-breakdown"></div>
+          <div id="sim-total" class="sim-total"></div>
+        </div>
+        <div id="sim-alert" class="sim-alert"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Planos Corporativos (#planos) -->
+  <section id="planos" class="sec-band">
+    <div class="sec-inner">
+      <div class="sec-head">
+        <h2 data-i18n="plans_title">TourBrazil Executive &amp; Groups</h2>
+        <p data-i18n="plans_sub">Planos de assinatura mensal em ciclo trimestral para gestão centralizada, curadoria e suporte operacional de viagens corporativas em todo o Brasil.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Standard -->
+        <div class="plan-card">
+          <span class="tag-pill" data-i18n="p1_tag">ENTRADA • FRANCAMENTE ÁGIL</span>
+          <h3 data-i18n="p1_name">Plano Standard</h3>
+          <div class="plan-price-row">
+            <span class="plan-price-big" data-i18n="p1_price">R$ 690</span>
+            <span class="plan-price-unit" data-i18n="p1_unit">/mês</span>
+          </div>
+          <p class="plan-cycle-txt" data-i18n="p1_cycle">Ciclo trimestral fechado de 3 meses (R$ 2.070,00 no trimestre).</p>
+          <ul class="plan-ul">
+            <li data-i18n="p1_li1">Franquia mensal não cumulativa para até 10 hóspedes/mês</li>
+            <li data-i18n="p1_li2">+ 6 créditos bônus mensais exclusivamente no 1º trimestre</li>
+            <li data-i18n="p1_li3">Pesquisa, curadoria e encaminhamento direto</li>
+            <li data-i18n="p1_li4">Atendimento corporativo e suporte operacional</li>
+          </ul>
+          <button type="button" class="btn-outline" style="width:100%;" onclick="openStandardPlanModal()" data-i18n="p1_btn">Contratar Plano Standard</button>
+        </div>
+
+        <!-- Executive -->
+        <div class="plan-card highlight">
+          <span class="tag-pill" data-i18n="p2_tag">MAIS ESCOLHIDO • BENEFÍCIO TB</span>
+          <h3 data-i18n="p2_name">Plano Executive</h3>
+          <div class="plan-price-row">
+            <span class="plan-price-big" data-i18n="p2_price">Sob Consulta</span>
+          </div>
+          <p class="plan-cycle-txt" data-i18n="p2_cycle">Ciclo trimestral desenhado para operações recorrentes e equipes técnicas.</p>
+          <ul class="plan-ul">
+            <li data-i18n="p2_li1">Franquia mensal não cumulativa para até 24 hóspedes/mês</li>
+            <li data-i18n="p2_li2">+ 10 créditos bônus mensais exclusivamente no 1º trimestre</li>
+            <li data-i18n="p2_li3">BENEFÍCIO EXCLUSIVO TB: Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias</li>
+            <li data-i18n="p2_li4">Higienização e enxoval inclusos em substituições ≥ 28 dias</li>
+          </ul>
+          <button type="button" class="btn-green" style="width:100%;" onclick="inquireCorporatePlan('Plano Executive')" data-i18n="p2_btn">Consultar Plano Executive</button>
+        </div>
+
+        <!-- Pilot -->
+        <div class="plan-card">
+          <span class="tag-pill" data-i18n="p3_tag">ALTA DEMANDA • PROJETOS &amp; OBRAS</span>
+          <h3 data-i18n="p3_name">Plano Pilot</h3>
+          <div class="plan-price-row">
+            <span class="plan-price-big" data-i18n="p3_price">Sob Consulta</span>
+          </div>
+          <p class="plan-cycle-txt" data-i18n="p3_cycle">Ciclo trimestral dedicado para infraestrutura, engenharia e grandes grupos.</p>
+          <ul class="plan-ul">
+            <li data-i18n="p3_li1">Franquia mensal não cumulativa para até 50 hóspedes/mês</li>
+            <li data-i18n="p3_li2">+ 16 créditos bônus mensais exclusivamente no 1º trimestre</li>
+            <li data-i18n="p3_li3">BENEFÍCIO EXCLUSIVO TB: Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias</li>
+            <li data-i18n="p3_li4">Higienização e enxoval inclusos em substituições ≥ 28 dias + prioridade máxima</li>
+          </ul>
+          <button type="button" class="btn-gold" onclick="inquireCorporatePlan('Plano Pilot')" data-i18n="p3_btn">Consultar Plano Pilot</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Governança, Contratos Eletrônicos e LGPD -->
+  <section id="governanca" class="sec-band">
+    <div class="sec-inner">
+      <div class="sec-head">
+        <h2 data-i18n="gov_title">Governança, Contratos Eletrônicos e LGPD</h2>
+        <p data-i18n="gov_sub">Transparência contratual e segurança jurídica em todas as etapas de hospedagem e gestão corporativa.</p>
+      </div>
+
+      <div class="gov-grid">
+        <div class="gov-card">
+          <div>
+            <h3 data-i18n="d1_t">Termos de Reserva Direta (Unidades TB)</h3>
+            <p data-i18n="d1_d">Regras de hospedagem, documentação empresarial, lei do silêncio, vedações, limpeza ≥ 40 dias e cláusula resolutiva.</p>
+          </div>
+          <button type="button" class="btn-outline" style="width:100%;" onclick="openLegalDoc('doc1')" data-i18n="btn_read">Ler Instrumento Completo</button>
+        </div>
+
+        <div class="gov-card">
+          <div>
+            <h3 data-i18n="d2_t">Pacote Conveniência Exclusivo</h3>
+            <p data-i18n="d2_d">Escopo do traslado privativo Aeroporto GRU, flexibilidade de horários e Safari a Pé Guiado de 2h.</p>
+          </div>
+          <button type="button" class="btn-outline" style="width:100%;" onclick="openLegalDoc('doc2')" data-i18n="btn_read">Ler Instrumento Completo</button>
+        </div>
+
+        <div class="gov-card">
+          <div>
+            <h3 data-i18n="d3_t">Termos de Assinatura Corporativa</h3>
+            <p data-i18n="d3_d">Escopo dos planos Standard, Executive e Pilot, franquias não cumulativas, benefícios TB e exclusão de responsabilidade solidária.</p>
+          </div>
+          <button type="button" class="btn-outline" style="width:100%;" onclick="openLegalDoc('doc3')" data-i18n="btn_read">Ler Instrumento Completo</button>
+        </div>
+
+        <div class="gov-card">
+          <div>
+            <h3 data-i18n="d4_t">Política de Privacidade e LGPD</h3>
+            <p data-i18n="d4_d">Tratamento de dados pessoais e empresariais, guarda documental, aceite eletrônico e conformidade legal.</p>
+          </div>
+          <button type="button" class="btn-outline" style="width:100%;" onclick="openLegalDoc('doc4')" data-i18n="btn_read">Ler Instrumento Completo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé Verde 3 Colunas + Ecossistema Parceiro -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-col">
+        <div class="ft-brand">TOURBRAZIL</div>
+        <p data-i18n="ft_desc">Acomodações privativas e gestão inteligente de hospedagem corporativa com segurança jurídica e excelência operacional em São Paulo/SP.</p>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="ft_sup_t">Suporte e Reservas</h4>
+        <ul>
+          <li>WhatsApp: +55 11 91497-0366</li>
+          <li>tourbrazil.saopaulo@gmail.com</li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4 data-i18n="ft_docs_t">Documentos Legais</h4>
+        <ul>
+          <li><a href="javascript:void(0)" onclick="openLegalDoc('doc1')" data-i18n="ft_l1">Termos de Reserva Direta (Unidades TB)</a></li>
+          <li><a href="javascript:void(0)" onclick="openLegalDoc('doc2')" data-i18n="ft_l2">Termos do Pacote Conveniência</a></li>
+          <li><a href="javascript:void(0)" onclick="openLegalDoc('doc3')" data-i18n="ft_l3">Termos de Assinatura Corporativa</a></li>
+          <li><a href="javascript:void(0)" onclick="openLegalDoc('doc4')" data-i18n="ft_l4">Política de Privacidade e LGPD</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <p data-i18n="ft_copy">© 2026 TourBrazil — Todos os direitos reservados.</p>
+      <p class="ft-partner">
+        <span data-i18n="partner_prefix">Ecossistema Parceiro: </span>
+        <a id="partner-ecosystem-link" href="https://cartoriobrasilonline.com.br" target="_blank" rel="noopener noreferrer">Cartório Brasil Online — Certidões e Documentação Digital</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modal Galeria -->
+  <div id="modal-gallery" class="modal-bg">
+    <div class="modal-box">
+      <button type="button" class="modal-x" onclick="closeModal('modal-gallery')">✕</button>
+      <h3 id="carousel-caption" style="color:var(--green-dark);font-size:1.35rem;padding-right:34px;"></h3>
+      <img id="carousel-img" src="" alt="Foto Acomodação" class="car-img" />
+      <div class="car-bar">
+        <button type="button" class="btn-outline" onclick="moveCarousel(-1)">← Anterior</button>
+        <span id="carousel-counter" style="font-weight:700;font-size:0.88rem;"></span>
+        <button type="button" class="btn-outline" onclick="moveCarousel(1)">Próxima →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Jurídico -->
+  <div id="modal-legal" class="modal-bg">
+    <div class="modal-box">
+      <button type="button" class="modal-x" onclick="closeModal('modal-legal')">✕</button>
+      <h3 id="legal-modal-title" style="color:var(--green-dark);font-size:1.45rem;margin-bottom:14px;padding-right:34px;"></h3>
+      <div id="legal-modal-body" class="legal-txt"></div>
+    </div>
+  </div>
+
+  <!-- Modal Aceite e Cadastro -->
+  <div id="modal-lead" class="modal-bg">
+    <div class="modal-box">
+      <button type="button" class="modal-x" onclick="closeModal('modal-lead')">✕</button>
+      <h3 id="lead-modal-title" style="color:var(--green-dark);font-size:1.45rem;margin-bottom:14px;padding-right:34px;"></h3>
+      <form onsubmit="submitLeadForm(event)">
+        <input type="hidden" id="lead-action" />
+        <input type="hidden" id="lead-redirect-url" />
+        <input type="hidden" id="lead-details" />
+        <div class="hp-trap">
+          <label for="lead-hp">Website</label>
+          <input type="text" id="lead-hp" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="f-row">
+          <label for="lead-name">Nome Completo ou Razão Social *</label>
+          <input type="text" id="lead-name" required />
+        </div>
+        <div class="f-row">
+          <label for="lead-doc">CPF ou CNPJ *</label>
+          <input type="text" id="lead-doc" required />
+        </div>
+        <div class="f-row">
+          <label for="lead-email">E-mail Corporativo / Pessoal *</label>
+          <input type="email" id="lead-email" required />
+        </div>
+        <div class="f-row">
+          <label for="lead-phone">WhatsApp com DDD *</label>
+          <input type="tel" id="lead-phone" required />
+        </div>
+        <div class="f-row" id="lead-city-group" style="display:none;">
+          <label for="lead-city">Cidade / Estado de Interesse *</label>
+          <input type="text" id="lead-city" placeholder="Ex: Campinas/SP, Curitiba/PR..." />
+        </div>
+        <div class="f-row" style="display:flex;gap:10px;align-items:flex-start;">
+          <input type="checkbox" id="lead-accept" required style="width:auto;margin-top:4px;" />
+          <label for="lead-accept" style="font-weight:500;font-size:0.82rem;text-align:justify;">
+            Li e aceito integralmente os Termos de Reserva Direta, as Condições dos Planos Corporativos e a Política de Privacidade (LGPD), autorizando o registro eletrônico deste aceite (art. 10, § 2º da MP nº 2.200-2/2001) e comprometendo-me a enviar por e-mail a documentação obrigatória antes do check-in.
+          </label>
+        </div>
+        <button type="submit" id="btn-lead-submit" class="btn-green" style="width:100%;">Confirmar e Prosseguir</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
