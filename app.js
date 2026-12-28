@@ -700,7 +700,8 @@ async function submitLeadForm(e) {
 }
 /* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB) === */
 (function () {
-  const TB_API_URL = "https://google.com";
+  const SCRIPT_ID = "AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624KI5HKoBRNVR";
+  const TB_API_URL = "https://" + "https://google.com" + SCRIPT_ID + "/exec";
   window.tbLiveBlocked = { hp1: [], hp2: [] };
 
   async function syncLiveCalendars() {
