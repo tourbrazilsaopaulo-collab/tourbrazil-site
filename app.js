@@ -71,7 +71,7 @@ const I18N = {
     hero_btn2: "Planos Corporativos",
     hero_card_title: "Padrão Operacional TourBrazil",
     hero_card_1: "Reserva direta sem taxas de plataformas intermediárias",
-    hero_card_2: "Cobertura nacional sob demanda com gestão centralizada",
+    hero_card_2: "Atendimento nacional sob demanda com gestão centralizada",
     hero_card_3: "Transparência operacional, contratos e segurança jurídica",
     hero_card_4: "Check-in direto com rigorosa identificação documental",
     sec_acc_title: "Nossas Acomodações",
@@ -95,8 +95,8 @@ const I18N = {
     hp2_desc: "Ambiente limpo e organizado (unidade inteira até 2 hóspedes), sala e cozinha integradas, suíte privativa, lavabo, estação de trabalho, lava e seca e garagem (veículo porte pequeno).",
     hp2_li1: "Unidade inteira exclusiva para até 2 hóspedes",
     hp2_li2: "Lava e seca privativa + cozinha equipada e sala integrada",
-    hp2_li3: "Acesso Marginais do Tietê, Fernão Dias, Dutra e GRU",
-    hp2_li4: "Garagem interna coberta (veículo porte pequeno)",
+    hp2_li3: "Acesso Marginais do Tietê, Fernão Dias, Dutra e Guarulhos",
+    hp2_li4: "Garagem interna (veículo porte pequeno)",
     hp2_p1_lbl: "Diária única / noite",
     hp2_p1_val: "R$ 270,00",
     pkg_title: "Opcional: Pacote Conveniência Exclusivo",
@@ -113,7 +113,7 @@ const I18N = {
     exp_avail_val: "Lista de Espera Aberta",
     exp_btn: "Indicar Cidade na Lista de Espera",
     sim_title: "Simulador de Reserva Direta",
-    sim_sub: "Calcule sua estadia nas unidades próprias TB. Para estadias ≥ 40 dias, o sistema inclui automaticamente a limpeza quinzenal e troca de enxoval (cortesia para assinantes Executive e Pilot).",
+    sim_sub: "Calcule sua estadia nas unidades próprias. Para estadias ≥ 40 dias, o sistema inclui automaticamente a limpeza quinzenal e troca de enxoval (cortesia para assinantes Executive e Pilot).",
     sim_u_lbl: "Selecione a acomodação",
     sim_u1: "Studio Térreo Exclusivo (HP1) — R$ 180/dia",
     sim_u2: "TourBrazil Corporativo (HP2) — R$ 270/dia",
@@ -132,7 +132,7 @@ const I18N = {
     p1_name: "Plano Standard",
     p1_price: "R$ 690",
     p1_unit: "/mês",
-    p1_cycle: "Ciclo trimestral fechado de 3 meses (R$ 2.070,00 no trimestre).",
+    p1_cycle: "Ciclo fechado de 3 meses (R$ 2.070,00 no trimestre).",
     p1_li1: "Franquia mensal não cumulativa para até 10 hóspedes/mês",
     p1_li2: "+ 6 créditos bônus mensais exclusivamente no 1º trimestre",
     p1_li3: "Pesquisa, curadoria e encaminhamento direto",
@@ -153,7 +153,7 @@ const I18N = {
     p3_cycle: "Ciclo trimestral dedicado para infraestrutura, engenharia e grandes grupos.",
     p3_li1: "Franquia mensal não cumulativa para até 50 hóspedes/mês",
     p3_li2: "+ 16 créditos bônus mensais exclusivamente no 1º trimestre",
-    p3_li3: "BENEFÍCIO EXCLUSIVO TB: Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias",
+    p3_li3: "BENEFÍCIO EXCLUSIVO: Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias",
     p3_li4: "Higienização e enxoval inclusos em substituições ≥ 28 dias + prioridade máxima",
     p3_btn: "Consultar Plano Pilot",
     gov_title: "Governança, Contratos Eletrônicos e LGPD",
@@ -698,3 +698,56 @@ async function submitLeadForm(e) {
       : "Request successfully recorded! Our team will contact you shortly.");
   }
 }
+/* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB) === */
+(function () {
+  const TB_API_URL = "https://google.com";
+  window.tbLiveBlocked = { hp1: [], hp2: [] };
+
+  async function syncLiveCalendars() {
+    try {
+      const resp = await fetch(TB_API_URL + "?action=calendars&t=" + Date.now(), { redirect: "follow" });
+      const data = await resp.json();
+      if (data && data.blocked) {
+        window.tbLiveBlocked.hp1 = Array.isArray(data.blocked.hp1) ? data.blocked.hp1 : [];
+        window.tbLiveBlocked.hp2 = Array.isArray(data.blocked.hp2) ? data.blocked.hp2 : [];
+      }
+    } catch (e) {
+      console.warn("Sincronização .ics em segundo plano:", e);
+    }
+  }
+
+  function hasLiveConflict(unit, checkinStr, checkoutStr) {
+    const ranges = window.tbLiveBlocked[unit] || [];
+    const reqIn = new Date(checkinStr + "T12:00:00");
+    const reqOut = new Date(checkoutStr + "T12:00:00");
+    return ranges.some(r => {
+      const bStart = new Date((r.start || "").slice(0, 10) + "T12:00:00");
+      const bEnd = new Date((r.end || "").slice(0, 10) + "T12:00:00");
+      return !isNaN(bStart) && !isNaN(bEnd) && reqIn < bEnd && reqOut > bStart;
+    });
+  }
+
+  syncLiveCalendars();
+
+  const origCalc = window.calculateSimulation;
+  window.calculateSimulation = async function () {
+    const unit = document.getElementById("sim-unit")?.value || "hp1";
+    const checkin = document.getElementById("sim-checkin")?.value;
+    const checkout = document.getElementById("sim-checkout")?.value;
+    const alertBox = document.getElementById("sim-alert");
+
+    if (checkin && checkout) {
+      if (!window.tbLiveBlocked[unit].length) {
+        await syncLiveCalendars();
+      }
+      if (hasLiveConflict(unit, checkin, checkout)) {
+        if (alertBox) {
+          alertBox.style.display = "block";
+          alertBox.textContent = "Período indisponível: já existe reserva confirmada no calendário oficial (Airbnb/Booking.com) para esta unidade nas datas selecionadas.";
+        }
+        return;
+      }
+    }
+    if (typeof origCalc === "function") origCalc();
+  };
+})();
