@@ -1,8 +1,8 @@
 const CONFIG = {
   whatsapp: "5511914970366",
   email: "tourbrazil.saopaulo@gmail.com",
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624Kl5HKoBRNVR",
-  securityToken: "TB-2026-SECURE-TOKEN",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624Kl5HKoBRNVR/exec",
+  securityToken: "TB-SP-2026-SECURE",
   asaasLinks: {
     hp1: "https://www.asaas.com/000/c/h838h7cz5c186qtu",
     hp2: "https://www.asaas.com/000/c/fi0lsqx77d5ztsja",
@@ -461,7 +461,7 @@ function selectUnitAndScroll(unit) {
 }
 
 function isRangeBlocked(unit, startStr, endStr) {
-  const list = liveBusyDates[unit] || [];
+  const list = (window.tbLiveBlocked && window.tbLiveBlocked[unit]) || liveBusyDates[unit] || [];
   const s = new Date(startStr + "T00:00:00");
   const e = new Date(endStr + "T00:00:00");
   return list.some((b) => {
@@ -638,7 +638,7 @@ async function submitLeadForm(e) {
   const hp = document.getElementById("lead-hp").value;
   if (hp) return;
   const elapsed = Date.now() - modalOpenTimestamp;
-  if (elapsed < 3500) {
+  if (elapsed < 4000) {
     alert("Por favor, revise seus dados antes de confirmar.");
     return;
   }
@@ -725,7 +725,9 @@ async function submitLeadForm(e) {
         delete window[cbName];
         if (script.parentNode) script.parentNode.removeChild(script);
         checkImmediateAvailability();
+        if (typeof updateLivePreview === "function") updateLivePreview();
         resolve();
+   
       };
 
       script.src = TB_API_URL + "?callback=" + cbName + "&t=" + Date.now();
