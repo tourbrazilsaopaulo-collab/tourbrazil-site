@@ -700,7 +700,7 @@ async function submitLeadForm(e) {
 }
 /* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB VIA JSONP) === */
 (function () {
-  const SCRIPT_ID = "AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624KI5HKoBRNVR";
+  const SCRIPT_ID = "COLE_AQUI_O_NOVO_ID_DA_SUA_URL_EXEC";
   const HOST_GS = "script" + "." + "google" + "." + "com";
   const TB_API_URL = "https://" + HOST_GS + "/macros/s/" + SCRIPT_ID + "/exec";
   window.tbLiveBlocked = { hp1: [], hp2: [] };
@@ -724,6 +724,7 @@ async function submitLeadForm(e) {
         window.tbSyncDone = true;
         delete window[cbName];
         if (script.parentNode) script.parentNode.removeChild(script);
+        checkImmediateAvailability();
         resolve();
       };
 
@@ -751,16 +752,32 @@ async function submitLeadForm(e) {
     });
   }
 
-  function showConflictBanner() {
+  function setConflictUI(isBlocked) {
     const alertBox = document.getElementById("sim-alert");
     const msg = "Período indisponível: já existe reserva confirmada no calendário oficial (Airbnb/Booking.com) para esta unidade nas datas selecionadas.";
     if (alertBox) {
-      alertBox.style.display = "block";
-      alertBox.textContent = msg;
-    } else {
-      alert(msg);
+      if (isBlocked) {
+        alertBox.style.display = "block";
+        alertBox.textContent = msg;
+      } else if (alertBox.textContent === msg) {
+        alertBox.style.display = "none";
+      }
     }
   }
+
+  function checkImmediateAvailability() {
+    const unit = document.getElementById("sim-unit")?.value || "hp1";
+    const checkin = document.getElementById("sim-checkin")?.value;
+    const checkout = document.getElementById("sim-checkout")?.value;
+    const blocked = hasLiveConflict(unit, checkin, checkout);
+    setConflictUI(blocked);
+    return blocked;
+  }
+
+  ["sim-unit", "sim-checkin", "sim-checkout"].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", checkImmediateAvailability);
+  });
 
   syncLiveCalendars();
 
@@ -770,26 +787,18 @@ async function submitLeadForm(e) {
     const onclickAttr = btn.getAttribute("onclick") || "";
     if (onclickAttr.indexOf("calculateSimulation") === -1) return;
 
-    const unit = document.getElementById("sim-unit")?.value || "hp1";
-    const checkin = document.getElementById("sim-checkin")?.value;
-    const checkout = document.getElementById("sim-checkout")?.value;
-
     if (!window.tbSyncDone) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
       await syncLiveCalendars();
-      if (hasLiveConflict(unit, checkin, checkout)) {
-        showConflictBanner();
-        return;
-      }
+      if (checkImmediateAvailability()) return;
       if (typeof window.calculateSimulation === "function") window.calculateSimulation();
       return;
     }
 
-    if (hasLiveConflict(unit, checkin, checkout)) {
+    if (checkImmediateAvailability()) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
-      showConflictBanner();
     }
   }, true);
 })();
