@@ -706,14 +706,13 @@ async function submitLeadForm(e) {
 
   async function syncLiveCalendars() {
     try {
-      const resp = await fetch(TB_API_URL + "?action=calendars&t=" + Date.now(), { redirect: "follow" });
+      const resp = await fetch(TB_API_URL + "?t=" + Date.now(), { redirect: "follow" });
       const data = await resp.json();
-      if (data && data.blocked) {
-        window.tbLiveBlocked.hp1 = Array.isArray(data.blocked.hp1) ? data.blocked.hp1 : [];
-        window.tbLiveBlocked.hp2 = Array.isArray(data.blocked.hp2) ? data.blocked.hp2 : [];
-      }
+      const map = (data && (data.bloqueios || data.blocked)) || {};
+      window.tbLiveBlocked.hp1 = Array.isArray(map.hp1) ? map.hp1 : [];
+      window.tbLiveBlocked.hp2 = Array.isArray(map.hp2) ? map.hp2 : [];
     } catch (e) {
-      console.warn("Sincronização .ics em segundo plano:", e);
+      console.warn("Sincronização .ics:", e);
     }
   }
 
@@ -721,9 +720,11 @@ async function submitLeadForm(e) {
     const ranges = window.tbLiveBlocked[unit] || [];
     const reqIn = new Date(checkinStr + "T12:00:00");
     const reqOut = new Date(checkoutStr + "T12:00:00");
-    return ranges.some(r => {
-      const bStart = new Date((r.start || "").slice(0, 10) + "T12:00:00");
-      const bEnd = new Date((r.end || "").slice(0, 10) + "T12:00:00");
+    return ranges.some(function (r) {
+      const sRaw = r.start || r.inicio || r.checkin || "";
+      const eRaw = r.end || r.fim || r.checkout || "";
+      const bStart = new Date(String(sRaw).slice(0, 10) + "T12:00:00");
+      const bEnd = new Date(String(eRaw).slice(0, 10) + "T12:00:00");
       return !isNaN(bStart) && !isNaN(bEnd) && reqIn < bEnd && reqOut > bStart;
     });
   }
@@ -752,3 +753,4 @@ async function submitLeadForm(e) {
     if (typeof origCalc === "function") origCalc();
   };
 })();
+
