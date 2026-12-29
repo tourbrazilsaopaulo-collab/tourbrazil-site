@@ -378,15 +378,9 @@ function initDates() {
 }
 
 async function syncLiveCalendars() {
-  if (!CONFIG.googleScriptUrl) return;
-  try {
-    const res = await fetch(CONFIG.googleScriptUrl + "?action=getCalendars");
-    const json = await res.json();
-    if (json && json.status === "ok" && json.busy) {
-      liveBusyDates = json.busy;
-      updateLivePreview();
-    }
-  } catch (e) {}
+  if (typeof window.forceSyncCalendars === "function") {
+    await window.forceSyncCalendars();
+  }
 }
 
 function toggleLanguage() {
