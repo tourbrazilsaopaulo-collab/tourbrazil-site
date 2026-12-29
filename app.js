@@ -704,6 +704,7 @@ async function submitLeadForm(e) {
   const HOST_GS = "script" + "." + "google" + "." + "com";
   const TB_API_URL = "https://" + HOST_GS + "/macros/s/" + SCRIPT_ID + "/exec";
   window.tbLiveBlocked = { hp1: [], hp2: [] };
+  window.tbSyncDone = false;
 
   async function syncLiveCalendars() {
     try {
@@ -712,12 +713,14 @@ async function submitLeadForm(e) {
       const map = (data && (data.bloqueios || data.blocked)) || {};
       window.tbLiveBlocked.hp1 = Array.isArray(map.hp1) ? map.hp1 : [];
       window.tbLiveBlocked.hp2 = Array.isArray(map.hp2) ? map.hp2 : [];
+      window.tbSyncDone = true;
     } catch (e) {
       console.warn("Sincronização .ics:", e);
     }
   }
 
   function hasLiveConflict(unit, checkinStr, checkoutStr) {
+    if (!checkinStr || !checkoutStr) return false;
     const ranges = window.tbLiveBlocked[unit] || [];
     const reqIn = new Date(checkinStr + "T12:00:00");
     const reqOut = new Date(checkoutStr + "T12:00:00");
@@ -730,28 +733,46 @@ async function submitLeadForm(e) {
     });
   }
 
+  function showConflictBanner() {
+    const alertBox = document.getElementById("sim-alert");
+    const msg = "Período indisponível: já existe reserva confirmada no calendário oficial (Airbnb/Booking.com) para esta unidade nas datas selecionadas.";
+    if (alertBox) {
+      alertBox.style.display = "block";
+      alertBox.textContent = msg;
+    } else {
+      alert(msg);
+    }
+  }
+
   syncLiveCalendars();
 
-  const origCalc = window.calculateSimulation;
-  window.calculateSimulation = async function () {
+  document.addEventListener("click", async function (ev) {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const onclickAttr = btn.getAttribute("onclick") || "";
+    if (onclickAttr.indexOf("calculateSimulation") === -1) return;
+
     const unit = document.getElementById("sim-unit")?.value || "hp1";
     const checkin = document.getElementById("sim-checkin")?.value;
     const checkout = document.getElementById("sim-checkout")?.value;
-    const alertBox = document.getElementById("sim-alert");
 
-    if (checkin && checkout) {
-      if (!window.tbLiveBlocked[unit].length) {
-        await syncLiveCalendars();
-      }
+    if (!window.tbSyncDone) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      await syncLiveCalendars();
       if (hasLiveConflict(unit, checkin, checkout)) {
-        if (alertBox) {
-          alertBox.style.display = "block";
-          alertBox.textContent = "Período indisponível: já existe reserva confirmada no calendário oficial (Airbnb/Booking.com) para esta unidade nas datas selecionadas.";
-        }
+        showConflictBanner();
         return;
       }
+      if (typeof window.calculateSimulation === "function") window.calculateSimulation();
+      return;
     }
-    if (typeof origCalc === "function") origCalc();
-  };
+
+    if (hasLiveConflict(unit, checkin, checkout)) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      showConflictBanner();
+    }
+  }, true);
 })();
 
