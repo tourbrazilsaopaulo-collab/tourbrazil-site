@@ -500,7 +500,24 @@ function computeQuote() {
   if (fair) {
     baseNight = Math.max(baseNight, CONFIG.rates.hp1.fair);
   }
+  const checkinDateTime = new Date(checkin + "T15:00:00");
+  if (checkinDateTime.getTime() < Date.now() + 24 * 60 * 60 * 1000) {
+    return {
+      valid: false,
+      message: currentLang === "pt"
+        ? "⚠️ Antecedência mínima de 24 horas: selecione uma data de check-in a partir de amanhã."
+        : "⚠️ Minimum 24-hour advance notice required: please select a check-in date starting from tomorrow."
+    };
+  }
 
+  if (unit === "hp1" && nights < 4) {
+    return {
+      valid: false,
+      message: currentLang === "pt"
+        ? "⚠️ Estadia mínima de 4 diárias para o Studio Térreo Exclusivo (HP1)."
+        : "⚠️ Minimum stay of 4 nights required for the Exclusive Ground Studio (HP1)."
+    };
+  }
   const staySubtotal = nights * baseNight;
   const biweeklyVisits = nights >= 40 ? Math.floor(nights / 15) : 0;
   const corpInfo = CONFIG.activeCorporateCodes[code];
