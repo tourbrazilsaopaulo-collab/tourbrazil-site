@@ -698,7 +698,7 @@ async function submitLeadForm(e) {
       : "Request successfully recorded! Our team will contact you shortly.");
   }
 }
-/* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB) === */
+/* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB VIA JSONP) === */
 (function () {
   const SCRIPT_ID = "AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624KI5HKoBRNVR";
   const HOST_GS = "script" + "." + "google" + "." + "com";
@@ -706,17 +706,35 @@ async function submitLeadForm(e) {
   window.tbLiveBlocked = { hp1: [], hp2: [] };
   window.tbSyncDone = false;
 
-  async function syncLiveCalendars() {
-    try {
-      const resp = await fetch(TB_API_URL + "?t=" + Date.now(), { redirect: "follow" });
-      const data = await resp.json();
-      const map = (data && (data.bloqueios || data.blocked)) || {};
-      window.tbLiveBlocked.hp1 = Array.isArray(map.hp1) ? map.hp1 : [];
-      window.tbLiveBlocked.hp2 = Array.isArray(map.hp2) ? map.hp2 : [];
-      window.tbSyncDone = true;
-    } catch (e) {
-      console.warn("Sincronização .ics:", e);
-    }
+  function syncLiveCalendars() {
+    return new Promise(function (resolve) {
+      const cbName = "tbIcsCb_" + Date.now();
+      const script = document.createElement("script");
+      const timer = setTimeout(function () {
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+        resolve();
+      }, 8000);
+
+      window[cbName] = function (data) {
+        clearTimeout(timer);
+        const map = (data && (data.bloqueios || data.blocked)) || {};
+        window.tbLiveBlocked.hp1 = Array.isArray(map.hp1) ? map.hp1 : [];
+        window.tbLiveBlocked.hp2 = Array.isArray(map.hp2) ? map.hp2 : [];
+        window.tbSyncDone = true;
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+        resolve();
+      };
+
+      script.src = TB_API_URL + "?callback=" + cbName + "&t=" + Date.now();
+      script.onerror = function () {
+        clearTimeout(timer);
+        delete window[cbName];
+        resolve();
+      };
+      document.head.appendChild(script);
+    });
   }
 
   function hasLiveConflict(unit, checkinStr, checkoutStr) {
@@ -775,4 +793,3 @@ async function submitLeadForm(e) {
     }
   }, true);
 })();
-
