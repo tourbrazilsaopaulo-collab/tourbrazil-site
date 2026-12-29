@@ -700,7 +700,7 @@ async function submitLeadForm(e) {
 }
 /* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB VIA JSONP) === */
 (function () {
-  const SCRIPT_ID = "COLE_AQUI_O_NOVO_ID_DA_SUA_URL_EXEC";
+  const SCRIPT_ID = "AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624Kl5HKoBRNVR";
   const HOST_GS = "script" + "." + "google" + "." + "com";
   const TB_API_URL = "https://" + HOST_GS + "/macros/s/" + SCRIPT_ID + "/exec";
   window.tbLiveBlocked = { hp1: [], hp2: [] };
