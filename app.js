@@ -370,11 +370,27 @@ function initDates() {
   const inEl = document.getElementById("sim-checkin");
   const outEl = document.getElementById("sim-checkout");
   if (!inEl || !outEl) return;
-  const today = new Date();
-  const d1 = new Date(today); d1.setDate(today.getDate() + 2);
-  const d2 = new Date(today); d2.setDate(today.getDate() + 5);
-  inEl.value = d1.toISOString().split("T")[0];
-  outEl.value = d2.toISOString().split("T")[0];
+
+  const toLocalISO = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const minCheckinStr = toLocalISO(tomorrow);
+
+  const defaultOut = new Date();
+  defaultOut.setDate(defaultOut.getDate() + 5);
+  const defaultOutStr = toLocalISO(defaultOut);
+
+  inEl.min = minCheckinStr;
+  outEl.min = defaultOutStr;
+
+  inEl.value = minCheckinStr;
+  outEl.value = defaultOutStr;
 }
 
 async function syncLiveCalendars() {
