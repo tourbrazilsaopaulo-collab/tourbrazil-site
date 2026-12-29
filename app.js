@@ -704,45 +704,26 @@ async function submitLeadForm(e) {
   }
 }
 
-/* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB VIA JSONP) === */
+/* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB VIA FETCH) === */
 (function () {
   window.tbLiveBlocked = { hp1: [], hp2: [] };
   window.tbSyncDone = false;
 
-  function syncLiveCalendars() {
-    return new Promise(function (resolve) {
-      const cbName = "tbIcsCb_" + Date.now();
-      const script = document.createElement("script");
-      const timer = setTimeout(function () {
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-        window.tbSyncDone = true;
-        resolve();
-      }, 20000);
-
-      window[cbName] = function (data) {
-        clearTimeout(timer);
-        const map = (data && (data.bloqueios || data.blocked)) || {};
-        window.tbLiveBlocked.hp1 = Array.isArray(map.hp1) ? map.hp1 : [];
-        window.tbLiveBlocked.hp2 = Array.isArray(map.hp2) ? map.hp2 : [];
-        liveBusyDates.hp1 = window.tbLiveBlocked.hp1;
-        liveBusyDates.hp2 = window.tbLiveBlocked.hp2;
-        window.tbSyncDone = true;
-        delete window[cbName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-        if (typeof updateLivePreview === "function") updateLivePreview();
-        resolve();
-      };
-
-      script.src = CONFIG.googleScriptUrl + "?callback=" + cbName + "&t=" + Date.now();
-      script.onerror = function () {
-        clearTimeout(timer);
-        delete window[cbName];
-        window.tbSyncDone = true;
-        resolve();
-      };
-      document.head.appendChild(script);
-    });
+  async function syncLiveCalendars() {
+    try {
+      const resp = await fetch(CONFIG.googleScriptUrl + "?t=" + Date.now());
+      const data = await resp.json();
+      const map = (data && (data.bloqueios || data.blocked)) || {};
+      window.tbLiveBlocked.hp1 = Array.isArray(map.hp1) ? map.hp1 : [];
+      window.tbLiveBlocked.hp2 = Array.isArray(map.hp2) ? map.hp2 : [];
+      liveBusyDates.hp1 = window.tbLiveBlocked.hp1;
+      liveBusyDates.hp2 = window.tbLiveBlocked.hp2;
+    } catch (e) {
+      console.warn("Falha ao ler calendários ao vivo:", e);
+    } finally {
+      window.tbSyncDone = true;
+      if (typeof updateLivePreview === "function") updateLivePreview();
+    }
   }
 
   window.forceSyncCalendars = syncLiveCalendars;
