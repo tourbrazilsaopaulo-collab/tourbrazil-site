@@ -1,7 +1,7 @@
 const CONFIG = {
   whatsapp: "5511914970366",
   email: "tourbrazil.saopaulo@gmail.com",
-  googleScriptUrl: "https://script.google.com/macros/s/AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624KI5HKoBRNVR/exec",
+  googleScriptUrl: "https://script.google.com/macros/s/AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624Kl5HKoBRNVR",
   securityToken: "TB-2026-SECURE-TOKEN",
   asaasLinks: {
     hp1: "https://www.asaas.com/000/c/h838h7cz5c186qtu",
