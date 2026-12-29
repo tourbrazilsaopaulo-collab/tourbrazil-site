@@ -573,14 +573,25 @@ function updateLivePreview() {
   totEl.textContent = (currentLang === "pt" ? "Total Estimado: " : "Estimated Total: ") + "R$ " + q.grandTotal.toFixed(2).replace(".", ",");
 }
 
-function calculateSimulation() {
+async function calculateSimulation() {
+  if (!window.tbSyncDone && typeof window.forceSyncCalendars === "function") {
+    await window.forceSyncCalendars();
+  }
+  updateLivePreview();
   const q = computeQuote();
   if (!q.valid) {
     alert(currentLang === "pt" ? "Selecione datas válidas de check-in e check-out." : "Please select valid check-in and check-out dates.");
     return;
   }
   if (q.blocked) {
-    alert(currentLang === "pt" ? "Estas datas já estão ocupadas no calendário oficial. Selecione outro período." : "These dates are already booked on the official calendar. Please select another period.");
+    const alertEl = document.getElementById("sim-alert");
+    if (alertEl) {
+      alertEl.style.display = "block";
+      alertEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    alert(currentLang === "pt"
+      ? "⚠️ Período indisponível: já existe reserva confirmada no calendário oficial (Airbnb/Booking.com) para esta unidade nas datas selecionadas."
+      : "⚠️ Unavailable period: there is already a confirmed booking on the official calendar (Airbnb/Booking.com) for this unit on the selected dates.");
     return;
   }
   const unitName = q.unit === "hp1" ? "Studio Térreo Exclusivo (HP1)" : "TourBrazil Corporativo (HP2)";
@@ -698,6 +709,7 @@ async function submitLeadForm(e) {
       : "Request successfully recorded! Our team will contact you shortly.");
   }
 }
+
 /* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB VIA JSONP) === */
 (function () {
   const SCRIPT_ID = "AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624Kl5HKoBRNVR";
@@ -713,6 +725,7 @@ async function submitLeadForm(e) {
       const timer = setTimeout(function () {
         delete window[cbName];
         if (script.parentNode) script.parentNode.removeChild(script);
+        window.tbSyncDone = true;
         resolve();
       }, 8000);
 
@@ -721,86 +734,34 @@ async function submitLeadForm(e) {
         const map = (data && (data.bloqueios || data.blocked)) || {};
         window.tbLiveBlocked.hp1 = Array.isArray(map.hp1) ? map.hp1 : [];
         window.tbLiveBlocked.hp2 = Array.isArray(map.hp2) ? map.hp2 : [];
+        liveBusyDates.hp1 = window.tbLiveBlocked.hp1;
+        liveBusyDates.hp2 = window.tbLiveBlocked.hp2;
         window.tbSyncDone = true;
         delete window[cbName];
         if (script.parentNode) script.parentNode.removeChild(script);
-        checkImmediateAvailability();
         if (typeof updateLivePreview === "function") updateLivePreview();
         resolve();
-   
       };
 
       script.src = TB_API_URL + "?callback=" + cbName + "&t=" + Date.now();
       script.onerror = function () {
         clearTimeout(timer);
         delete window[cbName];
+        window.tbSyncDone = true;
         resolve();
       };
       document.head.appendChild(script);
     });
   }
 
-  function hasLiveConflict(unit, checkinStr, checkoutStr) {
-    if (!checkinStr || !checkoutStr) return false;
-    const ranges = window.tbLiveBlocked[unit] || [];
-    const reqIn = new Date(checkinStr + "T12:00:00");
-    const reqOut = new Date(checkoutStr + "T12:00:00");
-    return ranges.some(function (r) {
-      const sRaw = r.start || r.inicio || r.checkin || "";
-      const eRaw = r.end || r.fim || r.checkout || "";
-      const bStart = new Date(String(sRaw).slice(0, 10) + "T12:00:00");
-      const bEnd = new Date(String(eRaw).slice(0, 10) + "T12:00:00");
-      return !isNaN(bStart) && !isNaN(bEnd) && reqIn < bEnd && reqOut > bStart;
-    });
-  }
-
-  function setConflictUI(isBlocked) {
-    const alertBox = document.getElementById("sim-alert");
-    const msg = "Período indisponível: já existe reserva confirmada no calendário oficial (Airbnb/Booking.com) para esta unidade nas datas selecionadas.";
-    if (alertBox) {
-      if (isBlocked) {
-        alertBox.style.display = "block";
-        alertBox.textContent = msg;
-      } else if (alertBox.textContent === msg) {
-        alertBox.style.display = "none";
-      }
-    }
-  }
-
-  function checkImmediateAvailability() {
-    const unit = document.getElementById("sim-unit")?.value || "hp1";
-    const checkin = document.getElementById("sim-checkin")?.value;
-    const checkout = document.getElementById("sim-checkout")?.value;
-    const blocked = hasLiveConflict(unit, checkin, checkout);
-    setConflictUI(blocked);
-    return blocked;
-  }
+  window.forceSyncCalendars = syncLiveCalendars;
 
   ["sim-unit", "sim-checkin", "sim-checkout"].forEach(function (id) {
     const el = document.getElementById(id);
-    if (el) el.addEventListener("change", checkImmediateAvailability);
+    if (el) el.addEventListener("change", function () {
+      if (typeof updateLivePreview === "function") updateLivePreview();
+    });
   });
 
   syncLiveCalendars();
-
-  document.addEventListener("click", async function (ev) {
-    const btn = ev.target.closest("button");
-    if (!btn) return;
-    const onclickAttr = btn.getAttribute("onclick") || "";
-    if (onclickAttr.indexOf("calculateSimulation") === -1) return;
-
-    if (!window.tbSyncDone) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-      await syncLiveCalendars();
-      if (checkImmediateAvailability()) return;
-      if (typeof window.calculateSimulation === "function") window.calculateSimulation();
-      return;
-    }
-
-    if (checkImmediateAvailability()) {
-      ev.preventDefault();
-      ev.stopImmediatePropagation();
-    }
-  }, true);
 })();
