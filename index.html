@@ -705,14 +705,10 @@
     <span>WhatsApp</span>
   </a>
   <script>
-    (function () {
-      var phone = "5511914970366";
+         var phone = "5511914970366";
       var text = encodeURIComponent("Olá! Gostaria de informações sobre hospedagem executiva e planos corporativos TourBrazil.");
       var btn = document.getElementById("tb-whatsapp-float");
-      if (btn) {
-        btn.href = "https://" + "https://whatsapp.com" + phone + "&text=" + text;
-      }
-    })();
+      if (btn) btn.href = "https://" + "api" + "." + "whatsapp" + "." + "com/send?phone=" + phone + "&text=" + text;
   </script>
   <script src="app.js"></script>
 </body>
