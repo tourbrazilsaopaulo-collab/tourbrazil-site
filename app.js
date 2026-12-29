@@ -706,9 +706,6 @@ async function submitLeadForm(e) {
 
 /* === CONECTIVIDADE AO VIVO .ICS (BOOKING + AIRBNB VIA JSONP) === */
 (function () {
-  const SCRIPT_ID = "AKfycbwROzuZdawEYrUMmvXUFmJKnZXcBbp9EAkxTJOTY_kqqmS3EQzruy624Kl5HKoBRNVR";
-  const HOST_GS = "script" + "." + "google" + "." + "com";
-  const TB_API_URL = "https://" + HOST_GS + "/macros/s/" + SCRIPT_ID + "/exec";
   window.tbLiveBlocked = { hp1: [], hp2: [] };
   window.tbSyncDone = false;
 
@@ -721,7 +718,7 @@ async function submitLeadForm(e) {
         if (script.parentNode) script.parentNode.removeChild(script);
         window.tbSyncDone = true;
         resolve();
-      }, 8000);
+      }, 20000);
 
       window[cbName] = function (data) {
         clearTimeout(timer);
@@ -737,7 +734,7 @@ async function submitLeadForm(e) {
         resolve();
       };
 
-      script.src = TB_API_URL + "?callback=" + cbName + "&t=" + Date.now();
+      script.src = CONFIG.googleScriptUrl + "?callback=" + cbName + "&t=" + Date.now();
       script.onerror = function () {
         clearTimeout(timer);
         delete window[cbName];
@@ -759,3 +756,4 @@ async function submitLeadForm(e) {
 
   syncLiveCalendars();
 })();
+
