@@ -127,7 +127,7 @@ const I18N = {
     sim_c_ph: "Ex: TB-EXEC2026",
     sim_btn: "Prosseguir para Reserva",
     plans_title: "TourBrazil Executive & Groups",
-    plans_sub: "Planos de assinatura mensal em ciclo trimestral para gestão centralizada, curadoria e suporte operacional de viagens corporativas em todo o Brasil.",
+    plans_sub: "Planos de assinatura mensal em ciclo trimestral para gestão centralizada, curadoria e suporte operacional em hospedagens corporativas em todo o Brasil.",
     p1_tag: "ENTRADA • FRANCAMENTE ÁGIL",
     p1_name: "Plano Standard",
     p1_price: "R$ 690",
