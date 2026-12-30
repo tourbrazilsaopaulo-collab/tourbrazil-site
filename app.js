@@ -30,6 +30,62 @@ const CONFIG = {
     "TB-PILOT2026": { plan: "Pilot", freeLongStayCleaning: true }
   }
 };
+window.tbActiveSubscriber = null;
+
+async function checkSubscriberCode() {
+  const input = document.getElementById("sim-code");
+  const code = (input?.value || "").trim().toUpperCase();
+  if (!code || code === "TB-EXEC2026" || code === "TB-PILOT2026") {
+    window.tbActiveSubscriber = null;
+    if (typeof updateLivePreview === "function") updateLivePreview();
+    return;
+  }
+  try {
+    const resp = await fetch(`${CONFIG.googleScriptUrl}?action=checkCode&code=${encodeURIComponent(code)}&t=${Date.now()}`);
+    const data = await resp.json();
+    if (data && data.ok) {
+      window.tbActiveSubscriber = data;
+      alert(`✅ Plano ${data.plano} Ativo (${data.empresa})\n• Mês ${data.mesAtual}/3 (Válido até ${data.expiraEm})\n• Saldo disponível: ${data.saldoRestante} créditos (${data.hospedesDisponiveis} hóspedes)${data.isencaoLimpeza ? "\n• Benefício ativo: Limpeza quinzenal isenta nas Unidades Próprias!" : ""}`);
+    } else {
+      window.tbActiveSubscriber = null;
+      alert(`⚠️ ${data.erro || "Código de assinante inválido."}`);
+    }
+  } catch (e) {
+    console.warn("Erro ao validar código:", e);
+  }
+  if (typeof updateLivePreview === "function") updateLivePreview();
+}
+
+function isValidCpfCnpj(raw) {
+  const digits = String(raw || "").replace(/\D/g, "");
+  if (digits.length === 11) {
+    if (/^(\d)\1{10}$/.test(digits)) return false;
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += parseInt(digits.charAt(i), 10) * (10 - i);
+    let rev = 11 - (sum % 11);
+    if (rev >= 10) rev = 0;
+    if (rev !== parseInt(digits.charAt(9), 10)) return false;
+    sum = 0;
+    for (let i = 0; i < 10; i++) sum += parseInt(digits.charAt(i), 10) * (11 - i);
+    rev = 11 - (sum % 11);
+    if (rev >= 10) rev = 0;
+    return rev === parseInt(digits.charAt(10), 10);
+  }
+  if (digits.length === 14) {
+    if (/^(\d)\1{13}$/.test(digits)) return false;
+    const calc = (len) => {
+      let sum = 0, pos = len - 7;
+      for (let i = len >= 1 ? len : 0; i >= 1; i--) {
+        sum += parseInt(digits.charAt(len - i), 10) * pos--;
+        if (pos < 2) pos = 9;
+      }
+      const res = sum % 11 < 2 ? 0 : 11 - (sum % 11);
+      return res === parseInt(digits.charAt(len), 10);
+    };
+    return calc(12) && calc(13);
+  }
+  return false;
+}
 
 let liveBusyDates = { hp1: [], hp2: [] };
 let currentLang = "pt";
@@ -540,8 +596,9 @@ function computeQuote() {
   const staySubtotal = nights * baseNight;
   const biweeklyVisits = nights >= 40 ? Math.floor(nights / 15) : 0;
   const corpInfo = CONFIG.activeCorporateCodes[code];
-  const isExempt = Boolean(corpInfo && corpInfo.freeLongStayCleaning);
+  const isExempt = Boolean((corpInfo && corpInfo.freeLongStayCleaning) || (window.tbActiveSubscriber && window.tbActiveSubscriber.isencaoLimpeza));
   const cleaningTotal = isExempt ? 0 : biweeklyVisits * CONFIG.rates.biweeklyCleaningCost;
+
   const grandTotal = staySubtotal + cleaningTotal;
 
   return {
@@ -613,7 +670,7 @@ async function calculateSimulation() {
     alert(currentLang === "pt" ? "Selecione datas válidas de check-in e check-out." : "Please select valid check-in and check-out dates.");
     return;
   }
-  if (q.blocked) {
+    if (q.blocked) {
     const alertEl = document.getElementById("sim-alert");
     if (alertEl) {
       alertEl.style.display = "block";
@@ -624,12 +681,28 @@ async function calculateSimulation() {
       : "⚠️ Unavailable period: there is already a confirmed booking on the official calendar (Airbnb/Booking.com) for this unit on the selected dates.");
     return;
   }
+    if (window.tbActiveSubscriber) {
+    const reqCredits = q.guests * 0.5;
+    if (window.tbActiveSubscriber.saldoRestante < reqCredits) {
+      alert(`⚠️ Saldo insuficiente no plano ${window.tbActiveSubscriber.plano}: você precisa de ${reqCredits} crédito(s) para ${q.guests} hóspede(s), mas possui ${window.tbActiveSubscriber.saldoRestante} crédito(s) disponível(is) neste mês.`);
+      return;
+    }
+  }
+
   const unitName = q.unit === "hp1" ? "Studio Térreo Exclusivo (HP1)" : "TourBrazil Corporativo (HP2)";
   const summary = `${unitName} | Check-in: ${q.checkin} | Check-out: ${q.checkout} | ${q.nights} noites | ${q.guests} hóspede(s) | Total: R$ ${q.grandTotal.toFixed(2)}`;
   openLeadModal("RESERVA_DIRETA", CONFIG.asaasLinks[q.unit], summary, false);
 }
 
 function inquireConveniencePackage(unit) {
+    if (window.tbActiveSubscriber) {
+    const reqCredits = q.guests * 0.5;
+    if (window.tbActiveSubscriber.saldoRestante < reqCredits) {
+      alert(`⚠️ Saldo insuficiente no plano ${window.tbActiveSubscriber.plano}: você precisa de ${reqCredits} crédito(s) para ${q.guests} hóspede(s), mas possui ${window.tbActiveSubscriber.saldoRestante} crédito(s) disponível(is) neste mês.`);
+      return;
+    }
+  }
+
   const label = unit === "hp1" ? "Studio Térreo Exclusivo (HP1)" : "TourBrazil Corporativo (HP2)";
   const msg = encodeURIComponent(`Olá! Gostaria de consultar o valor e disponibilidade do Pacote Conveniência Exclusivo (Transfer GRU/RTE + Flex Check-in/out + Safari a Pé 2h) para a unidade ${label}.`);
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${msg}`, "_blank");
@@ -644,7 +717,7 @@ function openStandardPlanModal() {
 }
 
 function inquireCorporatePlan(planName) {
-  const msg = encodeURIComponent(`Olá! Gostaria de solicitar proposta comercial para o ${planName} (TourBrazil Executive & Groups) com Benefício Exclusivo nas Unidades TB.`);
+  const msg = encodeURIComponent(`Olá! Gostaria de solicitar proposta comercial para o ${planName} (TourBrazil Executive & Groups) com Benefício Exclusivo nas Unidades Próprias.`);
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${msg}`, "_blank");
 }
 
@@ -689,6 +762,19 @@ async function submitLeadForm(e) {
   const email = document.getElementById("lead-email").value.trim();
   const phone = document.getElementById("lead-phone").value.trim();
   const city = document.getElementById("lead-city").value.trim();
+  if (name.trim().split(/\s+/).length < 2) {
+  alert(currentLang === "pt" ? "Informe o nome completo ou razão social." : "Please enter full name or company name.");
+  return;
+}
+if (currentLang === "pt" && !isValidCpfCnpj(doc)) {
+  alert("CPF ou CNPJ inválido. Confira os números digitados antes de prosseguir.");
+  return;
+}
+if (phone.replace(/\D/g, "").length < 10) {
+  alert(currentLang === "pt" ? "Informe um número de WhatsApp válido com DDD." : "Please enter a valid WhatsApp number with area code.");
+  return;
+}
+
   const action = document.getElementById("lead-action").value;
   const redirectUrl = document.getElementById("lead-redirect-url").value;
   const details = document.getElementById("lead-details").value;
@@ -713,7 +799,9 @@ async function submitLeadForm(e) {
     phone: phone,
     city: city,
     details: details,
-    userAgent: navigator.userAgent
+    userAgent: navigator.userAgent,subCode: window.tbActiveSubscriber ? window.tbActiveSubscriber.codigo : "",
+    guests: document.getElementById("sim-guests")?.value || 1,
+    
   };
 
   try {
@@ -770,7 +858,8 @@ async function submitLeadForm(e) {
       if (typeof updateLivePreview === "function") updateLivePreview();
     });
   });
-
+  const codeEl = document.getElementById("sim-code");
+  if (codeEl) codeEl.addEventListener("change", checkSubscriberCode);
   syncLiveCalendars();
 })();
 
