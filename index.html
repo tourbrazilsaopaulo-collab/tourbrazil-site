@@ -293,9 +293,9 @@
       </div>
     </div>
     <nav>
+      <a href="#planos" data-i18n="nav_plans">Planos Corporativos</a>
       <a href="#unidades" data-i18n="nav_acc">Acomodações</a>
       <a href="#simulador" data-i18n="nav_sim">Simulador</a>
-      <a href="#planos" data-i18n="nav_plans">Planos Corporativos</a>
       <a href="#governanca" data-i18n="nav_gov">Governança &amp; LGPD</a>
       <button type="button" id="btn-lang-toggle" class="lang-pill" onclick="toggleLanguage()">EN | PT</button>
     </nav>
@@ -324,6 +324,69 @@
     </div>
   </div>
 
+ <!-- Planos Corporativos (#planos) -->
+  <section id="planos" class="sec-band">
+    <div class="sec-inner">
+      <div class="sec-head">
+        <h2 data-i18n="plans_title">TourBrazil Executive &amp; Groups</h2>
+        <p data-i18n="plans_sub">Planos de assinatura mensal em ciclo trimestral para gestão centralizada, curadoria e suporte operacional em hospedagens corporativas em todo o Brasil.</p>
+      </div>
+
+      <div class="grid-3">
+        <!-- Standard -->
+        <div class="plan-card">
+          <span class="tag-pill" data-i18n="p1_tag">ENTRADA • FRANCAMENTE ÁGIL</span>
+          <h3 data-i18n="p1_name">Plano Standard</h3>
+          <div class="plan-price-row">
+            <span class="plan-price-big" data-i18n="p1_price">R$ 690</span>
+            <span class="plan-price-unit" data-i18n="p1_unit">/mês</span>
+          </div>
+          <p class="plan-cycle-txt" data-i18n="p1_cycle">Ciclo fechado de 3 meses (R$ 2.070,00 no trimestre).</p>
+          <ul class="plan-ul">
+            <li data-i18n="p1_li1">Franquia mensal não cumulativa para até 10 hóspedes/mês</li>
+            <li data-i18n="p1_li2">+ 6 hóspedes bônus exclusivamente no 1º <mês/li>
+            <li data-i18n="p1_li3">Pesquisa, curadoria e encaminhamento direto</li>
+            <li data-i18n="p1_li4">Atendimento corporativo e suporte operacional</li>
+          </ul>
+          <button type="button" class="btn-outline" style="width:100%;" onclick="openStandardPlanModal()" data-i18n="p1_btn">Contratar Plano Standard</button>
+        </div>
+
+        <!-- Executive -->
+        <div class="plan-card highlight">
+          <span class="tag-pill" data-i18n="p2_tag">MAIS ESCOLHIDO • BENEFÍCIO UNIDADES PRÓPRIAS</span>
+          <h3 data-i18n="p2_name">Plano Executive</h3>
+          <div class="plan-price-row">
+            <span class="plan-price-big" data-i18n="p2_price">Sob Consulta</span>
+          </div>
+          <p class="plan-cycle-txt" data-i18n="p2_cycle">Ciclo trimestral desenhado para operações recorrentes e equipes técnicas.</p>
+          <ul class="plan-ul">
+            <li data-i18n="p2_li1">Franquia mensal não cumulativa para até 24 hóspedes/mês</li>
+            <li data-i18n="p2_li2">+ 10 hóspedes bônus exclusivamente no 1º mês</li>
+            <li data-i18n="p2_li3">BENEFÍCIO EXCLUSIVO: Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias</li>
+            <li data-i18n="p2_li4">Higienização e enxoval inclusos em substituições de hóspedes dentro da mesma reserva ≥ 28 dias</li>
+          </ul>
+          <button type="button" class="btn-green" style="width:100%;" onclick="inquireCorporatePlan('Plano Executive')" data-i18n="p2_btn">Consultar Plano Executive</button>
+        </div>
+
+        <!-- Pilot -->
+        <div class="plan-card">
+          <span class="tag-pill" data-i18n="p3_tag">ALTA DEMANDA • PROJETOS &amp; OBRAS</span>
+          <h3 data-i18n="p3_name">Plano Pilot</h3>
+          <div class="plan-price-row">
+            <span class="plan-price-big" data-i18n="p3_price">Sob Consulta</span>
+          </div>
+          <p class="plan-cycle-txt" data-i18n="p3_cycle">Ciclo trimestral dedicado para infraestrutura, engenharia e grandes grupos.</p>
+          <ul class="plan-ul">
+            <li data-i18n="p3_li1">Franquia mensal não cumulativa para até 50 hóspedes/mês</li>
+            <li data-i18n="p3_li2">+ 16 hóspedes bônus exclusivamente no 1º mês</li>
+            <li data-i18n="p3_li3">BENEFÍCIO EXCLUSIVO : Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias</li>
+            <li data-i18n="p3_li4">Higienização e enxoval inclusos em substituições de hóspedes dentro da mesma reserva ≥ 28 dias + prioridade máxima</li>
+          </ul>
+          <button type="button" class="btn-gold" onclick="inquireCorporatePlan('Plano Pilot')" data-i18n="p3_btn">Consultar Plano Pilot</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Nossas Acomodações + Expansão (Grade 3 Colunas) -->
   <section id="unidades" class="sec-band">
@@ -442,7 +505,7 @@
     <div class="sec-inner">
       <div class="sec-head">
         <h2 data-i18n="sim_title">Simulador de Reserva Direta</h2>
-        <p data-i18n="sim_sub">Calcule sua estadia nas unidades próprias TB (inclui tarifa de grandes feiras SP quando aplicável). Para estadias ≥ 40 dias, o sistema inclui automaticamente a limpeza quinzenal e troca de enxoval (cortesia para assinantes Executive e Pilot).</p>
+        <p data-i18n="sim_sub">Calcule sua estadia nas unidades próprias (inclui tarifa de grandes feiras SP quando aplicável). Para estadias ≥ 40 dias, o sistema inclui automaticamente a limpeza quinzenal e troca de enxoval (cortesia para assinantes Executive e Pilot).</p>
       </div>
 
       <div class="sim-panel">
@@ -491,71 +554,7 @@
     </div>
   </section>
 
-  <!-- Planos Corporativos (#planos) -->
-  <section id="planos" class="sec-band">
-    <div class="sec-inner">
-      <div class="sec-head">
-        <h2 data-i18n="plans_title">TourBrazil Executive &amp; Groups</h2>
-        <p data-i18n="plans_sub">Planos de assinatura mensal em ciclo trimestral para gestão centralizada, curadoria e suporte operacional em hospedagens corporativas em todo o Brasil.</p>
-      </div>
-
-      <div class="grid-3">
-        <!-- Standard -->
-        <div class="plan-card">
-          <span class="tag-pill" data-i18n="p1_tag">ENTRADA • FRANCAMENTE ÁGIL</span>
-          <h3 data-i18n="p1_name">Plano Standard</h3>
-          <div class="plan-price-row">
-            <span class="plan-price-big" data-i18n="p1_price">R$ 690</span>
-            <span class="plan-price-unit" data-i18n="p1_unit">/mês</span>
-          </div>
-          <p class="plan-cycle-txt" data-i18n="p1_cycle">Ciclo fechado de 3 meses (R$ 2.070,00 no trimestre).</p>
-          <ul class="plan-ul">
-            <li data-i18n="p1_li1">Franquia mensal não cumulativa para até 10 hóspedes/mês</li>
-            <li data-i18n="p1_li2">+ 6 hóspedes bônus exclusivamente no 1º <mês/li>
-            <li data-i18n="p1_li3">Pesquisa, curadoria e encaminhamento direto</li>
-            <li data-i18n="p1_li4">Atendimento corporativo e suporte operacional</li>
-          </ul>
-          <button type="button" class="btn-outline" style="width:100%;" onclick="openStandardPlanModal()" data-i18n="p1_btn">Contratar Plano Standard</button>
-        </div>
-
-        <!-- Executive -->
-        <div class="plan-card highlight">
-          <span class="tag-pill" data-i18n="p2_tag">MAIS ESCOLHIDO • BENEFÍCIO UNIDADES PRÓPRIAS</span>
-          <h3 data-i18n="p2_name">Plano Executive</h3>
-          <div class="plan-price-row">
-            <span class="plan-price-big" data-i18n="p2_price">Sob Consulta</span>
-          </div>
-          <p class="plan-cycle-txt" data-i18n="p2_cycle">Ciclo trimestral desenhado para operações recorrentes e equipes técnicas.</p>
-          <ul class="plan-ul">
-            <li data-i18n="p2_li1">Franquia mensal não cumulativa para até 24 hóspedes/mês</li>
-            <li data-i18n="p2_li2">+ 10 hóspedes bônus exclusivamente no 1º mês</li>
-            <li data-i18n="p2_li3">BENEFÍCIO EXCLUSIVO: Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias</li>
-            <li data-i18n="p2_li4">Higienização e enxoval inclusos em substituições de hóspedes dentro da mesma reserva ≥ 28 dias</li>
-          </ul>
-          <button type="button" class="btn-green" style="width:100%;" onclick="inquireCorporatePlan('Plano Executive')" data-i18n="p2_btn">Consultar Plano Executive</button>
-        </div>
-
-        <!-- Pilot -->
-        <div class="plan-card">
-          <span class="tag-pill" data-i18n="p3_tag">ALTA DEMANDA • PROJETOS &amp; OBRAS</span>
-          <h3 data-i18n="p3_name">Plano Pilot</h3>
-          <div class="plan-price-row">
-            <span class="plan-price-big" data-i18n="p3_price">Sob Consulta</span>
-          </div>
-          <p class="plan-cycle-txt" data-i18n="p3_cycle">Ciclo trimestral dedicado para infraestrutura, engenharia e grandes grupos.</p>
-          <ul class="plan-ul">
-            <li data-i18n="p3_li1">Franquia mensal não cumulativa para até 50 hóspedes/mês</li>
-            <li data-i18n="p3_li2">+ 16 hóspedes bônus exclusivamente no 1º mês</li>
-            <li data-i18n="p3_li3">BENEFÍCIO EXCLUSIVO : Limpeza quinzenal e troca de enxoval 100% inclusas em estadias ≥ 40 dias</li>
-            <li data-i18n="p3_li4">Higienização e enxoval inclusos em substituições de hóspedes dentro da mesma reserva ≥ 28 dias + prioridade máxima</li>
-          </ul>
-          <button type="button" class="btn-gold" onclick="inquireCorporatePlan('Plano Pilot')" data-i18n="p3_btn">Consultar Plano Pilot</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Governança, Contratos Eletrônicos e LGPD -->
+   <!-- Governança, Contratos Eletrônicos e LGPD -->
   <section id="governanca" class="sec-band">
     <div class="sec-inner">
       <div class="sec-head">
